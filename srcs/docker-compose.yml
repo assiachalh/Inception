@@ -1,0 +1,86 @@
+services:
+
+    nginx:
+        volumes:
+            - wordpress_data:/var/www/html
+        build:
+            context: ./srcs/requerements/nginx
+            dockerfile: Dockerfile
+        image: nginx
+        restart: unless-stopped
+        networks:
+            - inception_net
+        ports:
+            - "443:443"
+        healthcheck:
+                test: ["CMD", "curl", "-k", "-f", "https://localhost:443"]
+                interval: 10s
+                timeout: 5s
+                retries: 5
+                start_period: 30s
+        depends_on:
+                 wordpress:
+                    condition: service_healthy
+
+
+    wordpress:
+        volumes:
+            - wordpress_data:/var/www/html
+        build:
+            context: ./src/requerements/wordpress
+            dockerfile: Dockerfile
+        image: wordpress
+        restart: unless-stopped
+        networks:
+                - inception_net
+        healthcheck:
+                test: ["CMD", "php-fpm", "-t"]
+                interval: 10s
+                timeout: 5s
+                retries: 5
+                start_period: 30s
+        depends_on:
+            mariadb:
+                condition: service_healthy
+        env_file:
+            - .env
+
+            
+    mariadb:
+        volumes:
+            -  mariadb_data:/var/lib/mysql
+        build:
+            context: ./src/requerements/mariadb
+            dockerfile: Dockerfile
+        image: mariadb
+        restart: unless-stopped
+        networks:
+            - inception_net
+        healthcheck:
+                test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+                interval: 10s
+                timeout: 5s
+                retries: 5
+                start_period: 30s
+        env_file:
+            - .env
+
+
+volumes:
+    wordpress_data:
+        driver: local
+        driver_opts:
+            type: none
+            o: bind
+            device: /home/aschalh/data/wordpress
+    mariadb_data:
+        driver: local
+        driver_opts:
+            type: none
+            o: bind
+            device: /home/aschalh/data/mariadb
+networks:
+    inception_net:
+        driver: bridge
+
+
