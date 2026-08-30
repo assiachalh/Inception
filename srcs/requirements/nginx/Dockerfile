@@ -1,8 +1,8 @@
 FROM debian:bookworm
 
-EXPOSE 443
+EXPOSE 80 443
 
-RUN apt-get update && apt-get install -y nginx openssl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y nginx openssl curl && rm -rf /var/lib/apt/lists/*
 #openssl kaykhdm bach ncreateiw ssl certificate w key wmn ba3d nginx confi kaysta3mlhoum
 #ssl_certificate /etc/nginx/ssl/server.crt;
 #ssl_certificate_key /etc/nginx/ssl/server.key;

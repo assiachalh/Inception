@@ -4,13 +4,14 @@ services:
         volumes:
             - wordpress_data:/var/www/html
         build:
-            context: ./srcs/requerements/nginx
+            context: ./requirements/nginx
             dockerfile: Dockerfile
         image: nginx
         restart: unless-stopped
         networks:
             - inception_net
         ports:
+            - "80:80"
             - "443:443"
         healthcheck:
                 test: ["CMD", "curl", "-k", "-f", "https://localhost:443"]
@@ -27,7 +28,7 @@ services:
         volumes:
             - wordpress_data:/var/www/html
         build:
-            context: ./src/requerements/wordpress
+            context: ./requirements/wordpress
             dockerfile: Dockerfile
         image: wordpress
         restart: unless-stopped
@@ -36,8 +37,10 @@ services:
         secrets:
                 - wp_password
                 - wp_root_password
+                - db_password
+                - db_root_password
         healthcheck:
-                test: ["CMD", "php-fpm", "-t"]
+                test: ["CMD", "php-fpm8.2", "-t"]
                 interval: 10s
                 timeout: 5s
                 retries: 5
@@ -53,7 +56,7 @@ services:
         volumes:
             -  mariadb_data:/var/lib/mysql
         build:
-            context: ./src/requerements/mariadb
+            context: ./requirements/mariadb
             dockerfile: Dockerfile
         image: mariadb
         restart: unless-stopped
@@ -78,25 +81,25 @@ volumes:
         driver_opts:
             type: none
             o: bind
-            device: /home/aschalh/data/wordpress
+            device: /home/vboxuser/data/wordpress
     mariadb_data:
         driver: local
         driver_opts:
             type: none
             o: bind
-            device: /home/aschalh/data/mariadb
+            device: /home/vboxuser/data/mariadb
 networks:
     inception_net:
         driver: bridge
 
 secrets:
   db_password:
-    file: ../secrets/db_password.txt
+    file: ../secret/db_password.txt
   db_root_password:
-    file: ../secrets/db_root_password.txt
+    file: ../secret/db_root_password.txt
   wp_password:
-    file: ../secrets/wp_password.txt
-wp_root_password:
-    file: ../secrets/wp_root_password.txt
+    file: ../secret/wp_password.txt
+  wp_root_password:
+    file: ../secret/wp_root_password.txt
 
 

@@ -10,8 +10,8 @@ clean: down
 	docker system prune -af
 
 fclean: clean
-	sudo rm -rf /home/aschalh/data/wordpress/*
-	sudo rm -rf /home/aschalh/data/mariadb/*
+	sudo rm -rf /home/vboxuser/data/wordpress/*
+	sudo rm -rf /home/vboxuser/data/mariadb/*
 
 re: fclean up
 

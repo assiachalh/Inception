@@ -1,9 +1,16 @@
 #!/bin/bash
 
+# Allow bash to be run without requiring environment variables
+if [ "$1" == "bash" ] || [ "$1" == "/bin/bash" ]; then
+    exec /bin/bash
+fi
+
 #ila fcheal chi command habas script bach maykhdmch b error
 set -e
 
 DB_PASSWORD=$(cat "/run/secrets/db_password")
+#DB_PASSWORD="test123"
+#DB_ROOT_PASSWORD="root123"
 DB_ROOT_PASSWORD=$(cat "/run/secrets/db_root_password")
 
 # mariadb khassha had directory bach thot fiha socket/pid dyalha.
@@ -21,11 +28,11 @@ chown mysql:mysql /run/mysqld
 chmod 755 /run/mysqld
 
 # Idempotency: ila had folder khawya, ma3naha awel run -> khassna ndiro setup.
-if [ ! -d "/var/lib/mysql/mysql" ]; then
+if [ ! -d "/var/lib/mysql/${MYSQL_DATABASE}" ]; then
 
     echo "Initializing MariaDB..."
 
-    mysql_install_db --user=mysql --datadir=/var/lib/mysql
+    #mysql_install_db --user=mysql --datadir=/var/lib/mysql
 
     mysqld --user=mysql &
 
@@ -46,4 +53,4 @@ EOF
 fi
 
 # mysqld mubacharatan (machi mysqld_safe) bach ywlli PID1 s7i7.
-exec mysqld
+exec mysqld --user=mysql

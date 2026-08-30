@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y mariadb-server  \
 #fen mariadb kathat configuration deyalha dpkg -L mariadb-server or dpkg -L mariadb-server | grep conf
 #daba kanhato confi f conatianer deyal maria hitach ghadi thatajo whiya khedama
 #hit conf kaygoul l mariadb-server setting li khassha tekhdmhoum, d=directory, build
-COPY conf/maria.conf /etc/mysql/mariadb.conf.d/maria.conf
+COPY conf/maria.conf /etc/mysql/mariadb.conf.d/99-maria.cnf
 #script kaygoul l container kifach ykhdm  w kifach yconnecta 
 #chno ndir bach nwajad wnkhdam mariadb m3a wordpress w kifach ycreate database w user w password
 #te9adar thato f ay path nta tekhtaro , katcheghal f run
@@ -30,8 +30,7 @@ COPY tools/script.sh /usr/local/bin/script.sh
 RUN chmod +x /usr/local/bin/script.sh
 
 #mli ybda container  tebda tekhdam liya script f mysqld ka main process 
-ENTRYPOINT ["/usr/local/bin/script.sh"]
+CMD ["/usr/local/bin/script.sh"]
 #mysql  howa li kaykhdam  mariadb server
 #MariaDB = smiya database server
 #mysqld = process/program li kaykhdam had server => excutable
-CMD ["mysqld"]
