@@ -1,105 +1,226 @@
 services:
 
-    nginx:
-        volumes:
-            - wordpress_data:/var/www/html
-        build:
-            context: ./requirements/nginx
-            dockerfile: Dockerfile
-        image: nginx
-        restart: unless-stopped
-        networks:
-            - inception_net
-        ports:
-            - "80:80"
-            - "443:443"
-        healthcheck:
-                test: ["CMD", "curl", "-k", "-f", "https://localhost:443"]
-                interval: 10s
-                timeout: 5s
-                retries: 5
-                start_period: 30s
-        depends_on:
-                 wordpress:
-                    condition: service_healthy
+  nginx:
+    build:
+      context: ./requirements/nginx
+      dockerfile: Dockerfile
+
+    image: nginx
+
+    restart: unless-stopped
+
+    volumes:
+      - wordpress_data:/var/www/html
+
+    networks:
+      - inception_net
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    depends_on:
+      wordpress:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "curl", "-k", "-f", "https://localhost:443"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 
-    wordpress:
-        volumes:
-            - wordpress_data:/var/www/html
-        build:
-            context: ./requirements/wordpress
-            dockerfile: Dockerfile
-        image: wordpress
-        restart: unless-stopped
-        networks:
-                - inception_net
-        secrets:
-                - wp_password
-                - wp_root_password
-                - db_password
-                - db_root_password
-        healthcheck:
-                test: ["CMD", "php-fpm8.2", "-t"]
-                interval: 10s
-                timeout: 5s
-                retries: 5
-                start_period: 30s
-        depends_on:
-            mariadb:
-                condition: service_healthy
-        env_file:
-            - .env
+  wordpress:
+    build:
+      context: ./requirements/wordpress
+      dockerfile: Dockerfile
 
-            
-    mariadb:
-        volumes:
-            -  mariadb_data:/var/lib/mysql
-        build:
-            context: ./requirements/mariadb
-            dockerfile: Dockerfile
-        image: mariadb
-        restart: unless-stopped
-        networks:
-            - inception_net
-        secrets:
-            - db_password
-            - db_root_password
-        healthcheck:
-                test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-                interval: 10s
-                timeout: 5s
-                retries: 5
-                start_period: 30s
-        env_file:
-            - .env
+    image: wordpress
 
+    restart: unless-stopped
+
+    volumes:
+      - wordpress_data:/var/www/html
+
+    networks:
+      - inception_net
+
+    secrets:
+      - wp_password
+      - db_password
+
+    env_file:
+      - .env
+
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "php-fpm8.2", "-t"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+
+  mariadb:
+    build:
+      context: ./requirements/mariadb
+      dockerfile: Dockerfile
+
+    image: mariadb
+
+    restart: unless-stopped
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+    networks:
+      - inception_net
+
+    secrets:
+      - db_password
+
+    env_file:
+      - .env
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL", "mysqladmin ping -h localhost -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+
+  redis:
+    build:
+      context: ./requirements/bonus/redis
+      dockerfile: Dockerfile
+
+    image: redis
+
+    restart: unless-stopped
+
+    networks:
+      - inception_net
+
+    expose:
+      - "6379"
+
+
+  static-site:
+    build:
+      context: ./requirements/bonus/static_page
+      dockerfile: Dockerfile
+
+    image: static-site
+
+    restart: unless-stopped
+
+    networks:
+      - inception_net
+
+    expose:
+      - "8080"
+
+    depends_on:
+      - wordpress
+
+
+  adminer:
+    build:
+      context: ./requirements/bonus/adminer
+      dockerfile: Dockerfile
+
+    image: adminer
+
+    restart: unless-stopped
+
+    networks:
+      - inception_net
+
+    expose:
+      - "9000"
+
+
+  portainer:
+    build:
+      context: ./requirements/bonus/portainer
+      dockerfile: Dockerfile
+
+    image: portainer
+
+    restart: unless-stopped
+
+    networks:
+      - inception_net
+
+    expose:
+      - "9443"
+
+    volumes:
+      - portainer_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
+
+  ftp_server:
+    build:
+      context: ./requirements/bonus/ftp_server
+      dockerfile: Dockerfile
+
+    image: ftp
+
+    restart: unless-stopped
+
+    networks:
+      - inception_net
+
+    volumes:
+      - wordpress_data:/var/www/html
+
+    ports:
+      - "21:21"
+      - "21000-21010:21000-21010"
+
+    environment:
+      - FTP_USER=${FTP_USER}
+      - FTP_PASSWORD=${FTP_PASSWORD}
 
 volumes:
-    wordpress_data:
-        driver: local
-        driver_opts:
-            type: none
-            o: bind
-            device: /home/vboxuser/data/wordpress
-    mariadb_data:
-        driver: local
-        driver_opts:
-            type: none
-            o: bind
-            device: /home/vboxuser/data/mariadb
+
+  wordpress_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/vboxuser/data/wordpress
+
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/vboxuser/data/mariadb
+
+  portainer_data:
+    driver: local
+
+
 networks:
-    inception_net:
-        driver: bridge
+
+  inception_net:
+    driver: bridge
+
 
 secrets:
+
   db_password:
     file: ../secret/db_password.txt
-  db_root_password:
-    file: ../secret/db_root_password.txt
+
   wp_password:
     file: ../secret/wp_password.txt
-  wp_root_password:
-    file: ../secret/wp_root_password.txt
-
-
