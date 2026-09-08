@@ -24,7 +24,7 @@ done
 WP_ADMIN_PASSWORD=${WP_ADMIN_PASSWORD:-$(awk -F= '/^WP_ADMIN_PASSWORD=/{print $2; exit}' /run/secrets/wp_password)}
 WP_USER_PASSWORD=${WP_USER_PASSWORD:-$(awk -F= '/^WP_USER_PASSWORD=/{print $2; exit}' /run/secrets/wp_password)}
 
-WP_ADMIN=${WP_ADMIN:-${WP_ADMIN_USER:-admin}}
+WP_ADMIN=${WP_ADMIN:-${WP_ADMIN_USER:-assia_chalh}}
 WP_URL=${WP_URL:-https://aschalh.42.fr}
 
 : "${WP_ADMIN_PASSWORD:?WP_ADMIN_PASSWORD is missing from wp_password secret}"
