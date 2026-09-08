@@ -7,6 +7,8 @@ echo "Starting FTP server..."
 FTP_USER="${FTP_USER:-ftpuser}"
 FTP_PASSWORD="${FTP_PASSWORD:-ftppassword}"
 
+mkdir -p /var/run/vsftpd/empty
+
 # Create FTP user if it doesn't exist
 if ! id "$FTP_USER" >/dev/null 2>&1; then
     useradd -d /var/www/html -s /bin/bash "$FTP_USER"

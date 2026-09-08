@@ -17,7 +17,7 @@ services:
 
     ports:
       - "80:80"
-      - "443:443"
+      - "${NGINX_PORT:-443}:443"
 
     depends_on:
       wordpress:
@@ -198,14 +198,14 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /home/vboxuser/data/wordpress
+      device: /home/aschalh/data/wordpress
 
   mariadb_data:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /home/vboxuser/data/mariadb
+      device: /home/aschalh/data/mariadb
 
   portainer_data:
     driver: local

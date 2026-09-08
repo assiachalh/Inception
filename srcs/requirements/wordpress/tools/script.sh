@@ -25,6 +25,7 @@ WP_ADMIN_PASSWORD=${WP_ADMIN_PASSWORD:-$(awk -F= '/^WP_ADMIN_PASSWORD=/{print $2
 WP_USER_PASSWORD=${WP_USER_PASSWORD:-$(awk -F= '/^WP_USER_PASSWORD=/{print $2; exit}' /run/secrets/wp_password)}
 
 WP_ADMIN=${WP_ADMIN:-${WP_ADMIN_USER:-admin}}
+WP_URL=${WP_URL:-https://aschalh.42.fr}
 
 : "${WP_ADMIN_PASSWORD:?WP_ADMIN_PASSWORD is missing from wp_password secret}"
 : "${WP_USER_PASSWORD:?WP_USER_PASSWORD is missing from wp_password secret}"
@@ -52,7 +53,7 @@ if [ ! -f "/var/www/html/wp-config.php" ]; then
 
     wp core install \
         --allow-root \
-        --url="https://aschalh.42.fr" \
+        --url="$WP_URL" \
         --title="Inception" \
         --admin_user="$WP_ADMIN" \
         --admin_password="$WP_ADMIN_PASSWORD" \
@@ -60,6 +61,9 @@ if [ ! -f "/var/www/html/wp-config.php" ]; then
 
     echo "WordPress installation complete!"
 fi
+
+wp option update home "$WP_URL" --allow-root
+wp option update siteurl "$WP_URL" --allow-root
 
 if ! wp user get "$WP_ADMIN" --allow-root >/dev/null 2>&1; then
 
